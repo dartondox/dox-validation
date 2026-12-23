@@ -1,3 +1,8 @@
+## Unreleased
+
+- Fixed: a very deep list or map in the input gave a `StackOverflowError` when a check failed. Now you get the usual issue. When a message shows a list or a map with `{value}`, the text stops after approximately 1000 characters or 32 levels.
+- Faster: a failed check does not make the text of the value when the message does not show it.
+
 ## 3.2.1
 
 - Fix: `multipleOf` with a whole factor (like `multipleOf(1)`) accepted near misses such as `1000000.0000001` and `1e15 + 0.125`. A whole factor now uses an exact check. A fraction factor keeps its small tolerance, so `0.3` is still a multiple of `0.1`.
