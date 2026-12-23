@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dox_validation/dox_validation.dart';
 import 'package:test/test.dart';
 
@@ -91,12 +93,23 @@ void main() {
     expect(value.calls, 1);
   });
 
-  test('old messages with %s', () {
+  test('the cut keeps an emoji whole', () {
+    for (int n = 994; n < 1000; n++) {
+      String text = messageOf(<Object?>['a' * n + '😀😀']);
+      expect(text, isNot(contains('\ufffd')));
+      expect(utf8.decode(utf8.encode(text)), text, reason: '$n');
+    }
+  });
+
+  test('a list that a rule gives is not cut', () {
+    List<String> codes = List<String>.generate(300, (int i) => 'code-$i');
     expect(
-      MessageResolver().format('%s!', <String, Object?>{
-        'args': <Object?>[lists(100000)],
-      }).length,
-      lessThan(1100),
+      MessageResolver().format('One of {codes}, %s', <String, Object?>{
+        'value': 1,
+        'codes': codes,
+        'args': <Object?>[codes],
+      }),
+      'One of $codes, $codes',
     );
   });
 }

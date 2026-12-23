@@ -138,7 +138,11 @@ class MessageResolver {
       // most messages do not show the value: then its text is not made
       String name = '{${entry.key}}';
       if (!result.contains(name)) continue;
-      result = result.replaceAll(name, _text(entry.value));
+      Object? value = entry.value;
+      // only the value of the input can be very long. A list that a rule
+      // gives is shown whole
+      bool cut = entry.key == 'value' && (value is List || value is Map);
+      result = result.replaceAll(name, cut ? _shortText(value) : _text(value));
     }
     Object? args = params['args'];
     if (args is List<Object?>) {
@@ -177,7 +181,6 @@ class MessageResolver {
     if (value is DateTime) {
       return value.toIso8601String();
     }
-    if (value is List || value is Map) return _shortText(value);
     return value.toString();
   }
 
@@ -199,8 +202,14 @@ class MessageResolver {
     if (value is! List && value is! Map) {
       String text = '$value';
       int room = _maxText - out.length;
-      out.write(text.length > room ? text.substring(0, room) : text);
-      return text.length <= room;
+      if (text.length <= room) {
+        out.write(text);
+        return true;
+      }
+      // not between the two halves of an emoji
+      if (room > 0 && text.codeUnitAt(room - 1) & 0xFC00 == 0xD800) room--;
+      out.write(text.substring(0, room));
+      return false;
     }
     if (levels == 0) return false;
     bool first = true;
