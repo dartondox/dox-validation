@@ -135,7 +135,10 @@ class MessageResolver {
       if (entry.key == 'args') {
         continue;
       }
-      result = result.replaceAll('{${entry.key}}', _text(entry.value));
+      // most messages do not show the value: then its text is not made
+      String name = '{${entry.key}}';
+      if (!result.contains(name)) continue;
+      result = result.replaceAll(name, _text(entry.value));
     }
     Object? args = params['args'];
     if (args is List<Object?>) {
@@ -174,7 +177,56 @@ class MessageResolver {
     if (value is DateTime) {
       return value.toIso8601String();
     }
+    if (value is List || value is Map) return _shortText(value);
     return value.toString();
+  }
+
+  /// The most characters of a list or a map in a message, and the most
+  /// levels in it.
+  static const int _maxText = 1000;
+  static const int _maxLevels = 32;
+
+  /// The text of a list or a map, cut after [_maxText] characters. The value
+  /// comes from the client, so it can be very long or very deep.
+  static String _shortText(Object? value) {
+    StringBuffer out = StringBuffer();
+    if (!_write(out, value, _maxLevels)) out.write('...');
+    return out.toString();
+  }
+
+  /// Writes the `toString()` of [value]. False when the text is cut.
+  static bool _write(StringBuffer out, Object? value, int levels) {
+    if (value is! List && value is! Map) {
+      String text = '$value';
+      int room = _maxText - out.length;
+      out.write(text.length > room ? text.substring(0, room) : text);
+      return text.length <= room;
+    }
+    if (levels == 0) return false;
+    bool first = true;
+    if (value is Map) {
+      out.write('{');
+      for (MapEntry<Object?, Object?> entry in value.entries) {
+        if (out.length + 4 > _maxText) return false;
+        if (!first) out.write(', ');
+        first = false;
+        if (!_write(out, entry.key, levels - 1)) return false;
+        if (out.length + 2 > _maxText) return false;
+        out.write(': ');
+        if (!_write(out, entry.value, levels - 1)) return false;
+      }
+      out.write('}');
+      return true;
+    }
+    out.write('[');
+    for (Object? item in value as List<Object?>) {
+      if (out.length + 4 > _maxText) return false;
+      if (!first) out.write(', ');
+      first = false;
+      if (!_write(out, item, levels - 1)) return false;
+    }
+    out.write(']');
+    return true;
   }
 }
 
