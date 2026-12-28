@@ -1,4 +1,4 @@
-## Unreleased
+## 3.3.0
 
 - Fixed: a very deep list or map in the input gave a `StackOverflowError` when a check failed. Now you get the usual issue. When a message shows a list or a map with `{value}`, the text stops after approximately 1000 characters or 32 levels.
 - Faster: a failed check does not make the text of the value when the message does not show it.
