@@ -186,6 +186,14 @@ class _CompanyDto extends DtoSchema<Company> {
 
 void main() {
   group('DTO schema |', () {
+    test('listOf gives a list of the DTO class', () {
+      DtoSchema<Object> schema = const _AddressDto();
+      List<Object> list = schema.listOf(<Object?>[Address('Yangon')]);
+      expect(list, isA<List<Address>>());
+      expect(list.single, isA<Address>());
+      expect(() => schema.listOf(<Object?>['text']), throwsA(isA<TypeError>()));
+    });
+
     test('a nested DTO message beats the full path in the root', () async {
       ParseResult<Order> result = await const _OrderDto().safeValidateMap(
         <String, dynamic>{'address': <String, dynamic>{}},
