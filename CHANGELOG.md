@@ -1,3 +1,7 @@
+## Unreleased
+
+- New: `DtoSchema.listOf(items)` gives the items as a `List` of the DTO class. `dox_core` uses it for `Route.batch()`.
+
 ## 3.3.0
 
 - Fixed: a very deep list or map in the input gave a `StackOverflowError` when a check failed. Now you get the usual issue. When a message shows a list or a map with `{value}`, the text stops after approximately 1000 characters or 32 levels.

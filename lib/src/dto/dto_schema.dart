@@ -81,6 +81,11 @@ abstract class DtoSchema<T> extends Schema<T> {
   /// The object as a map with the input keys.
   Map<String, dynamic> toMap(T value);
 
+  /// [items] as a `List<T>`. Use it when the code has only a
+  /// `DtoSchema<Object>`, and a function needs a list of the DTO class.
+  /// An item that is not a [T] throws a [TypeError].
+  List<T> listOf(Iterable<Object?> items) => List<T>.from(items);
+
   /// JSON Schema (draft 2020-12) of this DTO.
   @override
   Map<String, dynamic> toJsonSchema();
